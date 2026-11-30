@@ -75,8 +75,10 @@ const categoryIcons: Record<ExperienceCategory, string> = {
                       <span class="tl-role-bullet" aria-hidden="true">
                         {i === 0 ? '●' : '○'}
                       </span>
-                      <span class="tl-role-title">{r.title[locale]}</span>
-                      <span class="tl-role-since">{r.since}</span>
+                      <span class="tl-role-text">
+                        <span class="tl-role-title">{r.title[locale]}</span>
+                        <span class="tl-role-since">{r.since}</span>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -337,14 +339,21 @@ const categoryIcons: Record<ExperienceCategory, string> = {
   }
   .tl-roles li {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem;
     font-size: 0.95rem;
   }
   .tl-role-bullet {
+    flex: none;
     color: var(--accent);
     font-size: 0.7rem;
+  }
+  .tl-role-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.5rem;
+    min-width: 0;
   }
   .tl-role-title {
     color: var(--fg);
