@@ -80,8 +80,8 @@ export const ui = {
     headingSuffix: { 'pt-BR': '.', en: '.' },
     intro: {
       'pt-BR':
-        'Da formação técnica no IOS ao primeiro CLT como Engenheiro de Dados, cada passo somou.',
-      en: 'From the technical training at IOS to my first full-time role as a Data Engineer, every step counted.',
+        'Da formação técnica no Instituto Percorre ao primeiro CLT como Engenheiro de Dados, cada passo somou.',
+      en: 'From the technical training at Instituto Percorre to my first full-time role as a Data Engineer, every step counted.',
     },
     current: { 'pt-BR': '· atual', en: '· current' },
     category: {
@@ -111,8 +111,8 @@ export const ui = {
     headingSuffix: { 'pt-BR': '.', en: '.' },
     intro: {
       'pt-BR':
-        'Projetos pessoais de engenharia de dados, com testes e CI, ao lado do que construí no curso do IOS e do desafio final do Geração Caldeira 2024 em Python e Machine Learning.',
-      en: 'Personal data engineering projects, with tests and CI, alongside what I built during the IOS course and the final challenge of the 2024 Geração Caldeira program in Python and Machine Learning.',
+        'Projetos pessoais de engenharia de dados, com testes e CI, ao lado do que construí no curso do Instituto Percorre (antigo IOS) e do desafio final do Geração Caldeira 2024 em Python e Machine Learning.',
+      en: 'Personal data engineering projects, with tests and CI, alongside what I built during the Instituto Percorre course (formerly IOS) and the final challenge of the 2024 Geração Caldeira program in Python and Machine Learning.',
     },
     filterAria: {
       'pt-BR': 'Filtrar projetos por categoria',

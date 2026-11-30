@@ -118,8 +118,8 @@ export const projects: Project[] = [
     name: 'INNOVA',
     description: {
       'pt-BR':
-        'Projeto colaborativo do Instituto da Oportunidade Social ("Projeto Família"), com foco em soluções inovadoras para desafios sociais.',
-      en: 'Collaborative project from Instituto da Oportunidade Social ("Projeto Família"), focused on innovative solutions for social challenges.',
+        'Projeto colaborativo do Instituto Percorre, antigo IOS ("Projeto Família"), com foco em soluções inovadoras para desafios sociais.',
+      en: 'Collaborative project from Instituto Percorre, formerly IOS ("Projeto Família"), focused on innovative solutions for social challenges.',
     },
     category: 'web',
     tech: ['HTML', 'CSS', 'JavaScript'],

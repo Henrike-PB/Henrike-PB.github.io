@@ -54,8 +54,8 @@ export const techStack: TechGroup[] = [
     title: { 'pt-BR': 'Web', en: 'Web' },
     description: {
       'pt-BR':
-        'Bagagem do desenvolvimento web full stack adquirida no IOS. Fundamentos que continuam relevantes.',
-      en: 'Background from full-stack web development at IOS. Foundations that remain relevant.',
+        'Bagagem do desenvolvimento web full stack adquirida no Instituto Percorre (antigo IOS). Fundamentos que continuam relevantes.',
+      en: 'Background from full-stack web development at Instituto Percorre (formerly IOS). Foundations that remain relevant.',
     },
     items: [
       { name: 'HTML', icon: 'simple-icons:html5' },

@@ -196,8 +196,8 @@ export const experiences: Experience[] = [
   },
   {
     id: 'ios',
-    company: 'Instituto da Oportunidade Social (IOS)',
-    url: 'https://ios.org.br',
+    company: 'Instituto Percorre (antigo IOS)',
+    url: 'https://institutopercorre.org.br',
     startYear: 2023,
     endYear: 2024,
     current: false,
