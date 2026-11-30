@@ -5,8 +5,8 @@ export const personal = {
   shortName: 'Henrike',
   birthDate: '2001-09-01T16:00:00-03:00',
   location: {
-    'pt-BR': 'Porto Alegre, RS, Brasil',
-    en: 'Porto Alegre, Brazil',
+    'pt-BR': 'Santa Maria, RS, Brasil',
+    en: 'Santa Maria, Brazil',
   } satisfies Localized<string>,
 
   tagline: {

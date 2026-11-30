@@ -3,13 +3,13 @@ import type { Locale, Localized } from '@/lib/i18n';
 export const ui = {
   meta: {
     title: {
-      'pt-BR': 'Henrike Pajares Braga · Engenheiro de Dados em Porto Alegre',
-      en: 'Henrike Pajares Braga · Data Engineer based in Porto Alegre',
+      'pt-BR': 'Henrike Pajares Braga · Engenheiro de Dados em Santa Maria',
+      en: 'Henrike Pajares Braga · Data Engineer based in Santa Maria',
     },
     description: {
       'pt-BR':
-        'Portfólio de Henrike Pajares Braga, Engenheiro de Dados em Porto Alegre. Pipelines de ETL com PySpark, Airflow e AWS, APIs em FastAPI, Redshift e DynamoDB.',
-      en: 'Portfolio of Henrike Pajares Braga, Data Engineer based in Porto Alegre, Brazil. ETL pipelines with PySpark, Airflow and AWS, REST APIs in FastAPI, Redshift and DynamoDB.',
+        'Portfólio de Henrike Pajares Braga, Engenheiro de Dados em Santa Maria. Pipelines de ETL com PySpark, Airflow e AWS, APIs em FastAPI, Redshift e DynamoDB.',
+      en: 'Portfolio of Henrike Pajares Braga, Data Engineer based in Santa Maria, Brazil. ETL pipelines with PySpark, Airflow and AWS, REST APIs in FastAPI, Redshift and DynamoDB.',
     },
     ogImageAlt: {
       'pt-BR': 'Foto de Henrike Pajares Braga, Engenheiro de Dados',
@@ -46,8 +46,8 @@ export const ui = {
 
   hero: {
     available: {
-      'pt-BR': 'Disponível para conversar · Porto Alegre, RS',
-      en: 'Open to conversations · Porto Alegre, Brazil',
+      'pt-BR': 'Disponível para conversar · Santa Maria, RS',
+      en: 'Open to conversations · Santa Maria, Brazil',
     },
     greeting: { 'pt-BR': 'Olá, eu sou', en: 'Hi, I am' },
     yearsSuffix: { 'pt-BR': 'anos', en: 'years old' },
@@ -55,8 +55,8 @@ export const ui = {
     ctaProjects: { 'pt-BR': 'Ver projetos', en: 'See projects' },
     socialAria: { 'pt-BR': 'Redes sociais', en: 'Social networks' },
     portraitAlt: {
-      'pt-BR': 'Henrike Pajares Braga, Engenheiro de Dados em Porto Alegre',
-      en: 'Henrike Pajares Braga, Data Engineer based in Porto Alegre',
+      'pt-BR': 'Henrike Pajares Braga, Engenheiro de Dados em Santa Maria',
+      en: 'Henrike Pajares Braga, Data Engineer based in Santa Maria',
     },
   },
 
@@ -111,8 +111,8 @@ export const ui = {
     headingSuffix: { 'pt-BR': '.', en: '.' },
     intro: {
       'pt-BR':
-        'Alguns projetos realizados durante o curso do IOS, junto com o desafio final do Geração Caldeira 2024 em Python e Machine Learning. Em breve, projetos pessoais de engenharia de dados.',
-      en: 'A few projects built during the IOS course, plus the final challenge of the 2024 Geração Caldeira program in Python and Machine Learning. Personal data engineering projects coming soon.',
+        'Projetos pessoais de engenharia de dados, com testes e CI, ao lado do que construí no curso do IOS e do desafio final do Geração Caldeira 2024 em Python e Machine Learning.',
+      en: 'Personal data engineering projects, with tests and CI, alongside what I built during the IOS course and the final challenge of the 2024 Geração Caldeira program in Python and Machine Learning.',
     },
     filterAria: {
       'pt-BR': 'Filtrar projetos por categoria',
@@ -196,8 +196,8 @@ export const ui = {
 
   footer: {
     roleLocation: {
-      'pt-BR': 'Engenheiro de Dados · Porto Alegre, RS',
-      en: 'Data Engineer · Porto Alegre, Brazil',
+      'pt-BR': 'Engenheiro de Dados · Santa Maria, RS',
+      en: 'Data Engineer · Santa Maria, Brazil',
     },
     socialAria: { 'pt-BR': 'Links', en: 'Links' },
     photographyAria: { 'pt-BR': 'Portfólio de fotografia', en: 'Photography portfolio' },
