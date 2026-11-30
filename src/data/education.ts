@@ -43,7 +43,7 @@ export const education: Education[] = [
     current: false,
   },
   {
-    institution: 'Instituto da Oportunidade Social (IOS)',
+    institution: 'Instituto Percorre (antigo IOS)',
     degree: {
       'pt-BR': 'Desenvolvimento Web Full Stack',
       en: 'Full Stack Web Development',
@@ -51,6 +51,6 @@ export const education: Education[] = [
     startYear: 2023,
     endYear: 2024,
     current: false,
-    url: 'https://ios.org.br',
+    url: 'https://institutopercorre.org.br',
   },
 ];
