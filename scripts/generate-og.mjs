@@ -43,7 +43,7 @@ const overlay = `
   <text x="80" y="330" font-family="Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="${FG}">Henrike Pajares</text>
   <text x="80" y="410" font-family="Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="${FG}">Braga</text>
   <text x="80" y="480" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="500" fill="${MUTED}">Engenheiro de Dados</text>
-  <text x="80" y="525" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="${MUTED}" opacity="0.85">Porto Alegre · Python · PySpark · AWS · Airflow</text>
+  <text x="80" y="525" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="${MUTED}" opacity="0.85">Santa Maria · Python · PySpark · AWS · Airflow</text>
 </svg>
 `;
 

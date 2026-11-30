@@ -43,6 +43,29 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    id: 'hubspot-incremental-collector',
+    name: 'HubSpot Incremental Collector',
+    description: {
+      'pt-BR':
+        'Coletor incremental do CRM do HubSpot: lê contatos e negócios em páginas de 100, já trazendo as associações na mesma requisição (sem N+1), compara a data de modificação de cada registro com a última versão salva e grava só o que é novo ou mudou em Parquet particionado por data, com schema explícito. O histórico de versões fica no SQLite, então dá para ver como um negócio estava em qualquer coleta anterior. Retry com backoff e Retry-After para limite de requisições, estado só avança depois que o arquivo foi gravado (nada se perde se a escrita falhar), entidades configuráveis por JSON, mypy strict e testes contra um HubSpot simulado.',
+      en: "Incremental collector for the HubSpot CRM: reads contacts and deals 100 per page with their associations in the same request (no N+1), compares each record's modification date with the last stored version and writes only new or changed records to date-partitioned Parquet with an explicit schema. Version history lives in SQLite, so you can see what a deal looked like in any previous run. Retries with backoff and Retry-After on rate limits, state only moves forward after the file is written (nothing is lost if the write fails), entities configured via JSON, mypy strict and tests against a fake HubSpot.",
+    },
+    category: 'data',
+    tech: [
+      'Python',
+      'HubSpot API',
+      'PyArrow',
+      'Parquet',
+      'SQLite',
+      'pytest',
+      'mypy',
+      'GitHub Actions',
+    ],
+    icon: 'lucide:history',
+    repoUrl: 'https://github.com/Henrike-PB/hubspot-incremental-collector',
+    featured: true,
+  },
+  {
     id: 'offtape',
     name: 'Offtape',
     description: {

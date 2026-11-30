@@ -1,6 +1,6 @@
 # Portfólio · Henrike Pajares Braga
 
-Vitrine pessoal de **Henrike Pajares Braga** — Engenheiro de Dados em Porto Alegre.
+Vitrine pessoal de **Henrike Pajares Braga** — Engenheiro de Dados em Santa Maria.
 
 🔗 [henrike-pb.github.io](https://henrike-pb.github.io)
 

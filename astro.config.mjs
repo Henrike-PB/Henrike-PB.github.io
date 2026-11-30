@@ -48,6 +48,7 @@ export default defineConfig({
           'globe',
           'graduation-cap',
           'heart-handshake',
+          'history',
           'layers',
           'lightbulb',
           'line-chart',
