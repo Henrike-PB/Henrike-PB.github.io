@@ -52,6 +52,7 @@ export default defineConfig({
           'lightbulb',
           'line-chart',
           'mail',
+          'medal',
           'moon',
           'move-horizontal',
           'music',
