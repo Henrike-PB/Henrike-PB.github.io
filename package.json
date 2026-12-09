@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "og": "node scripts/generate-og.mjs",
-    "astro": "astro"
+    "favicon": "node scripts/generate-favicon.mjs",
+    "astro": "astro",
+    "linkedin": "node scripts/update-linkedin.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

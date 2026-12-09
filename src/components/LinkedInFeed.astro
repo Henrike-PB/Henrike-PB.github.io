@@ -1,0 +1,272 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { linkedinPosts } from '@/data/linkedin';
+import { personal } from '@/data/personal';
+import { ui } from '@/i18n/ui';
+import { currentPrimaryRole } from '@/lib/experience';
+import type { Locale } from '@/lib/i18n';
+import { DEFAULT_LOCALE, htmlLang } from '@/lib/i18n';
+import SectionHeading from '@/components/inline/SectionHeading.astro';
+import profilePhoto from '@/assets/profile.jpg';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const role = currentPrimaryRole(locale);
+const headline = role ? `${role.title} · ${role.company}` : '';
+const dateFmt = new Intl.DateTimeFormat(htmlLang(locale), {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'America/Sao_Paulo',
+});
+---
+
+{linkedinPosts.length > 0 && (
+  <section id="novidades" class="section">
+    <div class="container-page">
+      <div class="news-header">
+        <span class="section-eyebrow">{ui.news.eyebrow[locale]}</span>
+        <SectionHeading
+          prefix={ui.news.headingPrefix[locale]}
+          accent={ui.news.headingAccent[locale]}
+          suffix={ui.news.headingSuffix[locale]}
+        />
+        <p class="news-intro">{ui.news.intro[locale]}</p>
+      </div>
+
+      <ul class="news-grid" role="list" aria-label={ui.news.listAria[locale]}>
+        {linkedinPosts.map((post) => (
+          <li>
+            <article class="post">
+              <header class="post-head">
+                <Image
+                  src={profilePhoto}
+                  alt=""
+                  width={40}
+                  height={40}
+                  densities={[1, 2]}
+                  format="webp"
+                  quality={70}
+                  class="post-avatar"
+                />
+                <div class="post-who">
+                  <strong>{personal.name}</strong>
+                  {headline && <span>{headline}</span>}
+                  <time datetime={post.date.toISOString()}>{dateFmt.format(post.date)}</time>
+                </div>
+                <Icon name="simple-icons:linkedin" class="post-brand" aria-hidden="true" />
+              </header>
+              <p class="post-text">{post.text}</p>
+              {post.image && (
+                <div class="post-media">
+                  <Image
+                    src={post.image}
+                    alt={ui.news.imageAlt[locale]}
+                    widths={[360, 540, 720]}
+                    sizes="(max-width: 700px) 90vw, 360px"
+                    format="webp"
+                    quality={75}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              )}
+              <a href={post.url} target="_blank" rel="noopener" class="post-link">
+                {ui.news.seePost[locale]}
+                <Icon name="lucide:arrow-right" aria-hidden="true" />
+              </a>
+            </article>
+          </li>
+        ))}
+      </ul>
+
+      <div class="news-footer">
+        <a
+          href={personal.contacts.linkedin}
+          target="_blank"
+          rel="me noopener"
+          class="btn btn-ghost"
+        >
+          <Icon name="simple-icons:linkedin" aria-hidden="true" />
+          {ui.news.follow[locale]}
+        </a>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .news-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .news-intro {
+    color: var(--fg-muted);
+    margin: 1rem auto 0;
+    max-width: 38rem;
+  }
+
+  .news-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  @media (min-width: 700px) {
+    .news-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .news-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .news-grid > li {
+    display: flex;
+  }
+
+  .post {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.3s ease;
+  }
+  .post:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .post-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+  .post-head :global(.post-avatar) {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    object-fit: cover;
+    object-position: top;
+  }
+  .post-who {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+  .post-who strong {
+    color: var(--fg);
+    font-size: 0.9rem;
+  }
+  .post-who span,
+  .post-who time {
+    color: var(--fg-subtle);
+    font-size: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .post-head :global(.post-brand) {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: #0a66c2;
+  }
+  :global(.dark) .post-head :global(.post-brand) {
+    color: #71b7fb;
+  }
+
+  .post-text {
+    margin: 0;
+    color: var(--fg-muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+
+  .post-media {
+    aspect-ratio: 1.91 / 1;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+  }
+  .post-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .post:hover .post-media :global(img) {
+    transform: scale(1.04);
+  }
+
+  .post-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    color: var(--fg);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .post-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .post-link [data-icon] {
+    width: 0.95rem;
+    height: 0.95rem;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .post:hover .post-link {
+    color: var(--accent);
+  }
+  .post:hover .post-link [data-icon] {
+    transform: translateX(4px);
+  }
+  .post-link:focus-visible {
+    outline: none;
+  }
+  .post:has(.post-link:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  .news-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+  .news-footer [data-icon] {
+    width: 1rem;
+    height: 1rem;
+  }
+</style>
