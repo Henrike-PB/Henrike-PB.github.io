@@ -60,7 +60,7 @@ jobs:
           gh workflow run ci.yml --ref "$branch"
 
           for i in $(seq 1 60); do
-            checks=$(gh pr checks "$pr" --required --json bucket 2>/dev/null || echo '[]')
+            checks=$(gh pr checks "$pr" --repo "$GITHUB_REPOSITORY" --required --json bucket 2>/dev/null || echo '[]')
             total=$(jq length <<<"$checks")
             pending=$(jq '[.[] | select(.bucket == "pending")] | length' <<<"$checks")
             failed=$(jq '[.[] | select(.bucket == "fail" or .bucket == "cancel")] | length' <<<"$checks")
@@ -70,6 +70,6 @@ jobs:
             sleep 15
           done
 
-          gh pr merge "$pr" --merge --delete-branch
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --merge --delete-branch
           # merge com GITHUB_TOKEN não dispara o deploy pelo push
           gh workflow run deploy.yml --ref main

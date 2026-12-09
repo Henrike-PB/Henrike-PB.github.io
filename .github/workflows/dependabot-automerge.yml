@@ -42,9 +42,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
+        # sem checkout: --repo evita que o gh procure um repositório git local
         run: |
           for i in $(seq 1 60); do
-            checks=$(gh pr checks "$PR_URL" --required --json bucket 2>/dev/null || echo '[]')
+            checks=$(gh pr checks "$PR_URL" --repo "$GITHUB_REPOSITORY" --required --json bucket 2>/dev/null || echo '[]')
             total=$(jq length <<<"$checks")
             pending=$(jq '[.[] | select(.bucket == "pending")] | length' <<<"$checks")
             failed=$(jq '[.[] | select(.bucket == "fail" or .bucket == "cancel")] | length' <<<"$checks")
@@ -53,6 +54,6 @@ jobs:
             if [ "$i" -eq 60 ]; then echo "CI não terminou a tempo."; exit 1; fi
             sleep 15
           done
-          gh pr merge "$PR_URL" --merge
+          gh pr merge "$PR_URL" --repo "$GITHUB_REPOSITORY" --merge
           # merge com GITHUB_TOKEN não dispara o deploy pelo push
-          gh workflow run deploy.yml --ref main
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
