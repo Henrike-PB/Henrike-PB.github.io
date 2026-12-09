@@ -14,7 +14,7 @@ interface Props {
 const { locale = DEFAULT_LOCALE } = Astro.props;
 ---
 
-<section id="projetos" class="section">
+<section id="projetos" class="section projects" data-projects>
   <div class="container-page">
     <div class="projects-header">
       <span class="section-eyebrow">{ui.projects.eyebrow[locale]}</span>
@@ -25,64 +25,74 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
       />
       <p class="projects-intro">{ui.projects.intro[locale]}</p>
     </div>
+  </div>
 
-    <div class="projects-filter" role="group" aria-label={ui.projects.filterAria[locale]}>
-      {projectCategoryIds.map((id, i) => (
-        <button
-          type="button"
-          class={i === 0 ? 'active' : ''}
-          aria-pressed={i === 0 ? 'true' : 'false'}
-          data-filter={id}
-        >
-          {ui.projects.category[id][locale]}
-        </button>
-      ))}
-    </div>
+  <div class="projects-filter" role="group" aria-label={ui.projects.filterAria[locale]}>
+    {projectCategoryIds.map((id, i) => (
+      <button
+        type="button"
+        class={i === 0 ? 'active' : ''}
+        aria-pressed={i === 0 ? 'true' : 'false'}
+        data-filter={id}
+      >
+        {ui.projects.category[id][locale]}
+      </button>
+    ))}
+  </div>
 
-    <ul class="projects-grid" role="list" aria-label={ui.projects.listAria[locale]}>
-      {projects.map((p) => (
-        <li class="project-card" data-category={p.category}>
-          <div class="project-image">
+  <ul class="rail" role="list" aria-label={ui.projects.listAria[locale]} data-rail>
+    {projects.map((p, i) => (
+      <li class="card" style={`--i: ${i}`} data-card data-category={p.category}>
+        <article class="card-inner">
+          <div class="card-media">
             {p.image ? (
               <Image
                 src={p.image}
                 alt={`${ui.projects.altPrefix[locale]} ${p.name}`}
-                widths={[320, 480, 640]}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                widths={[400, 640, 800]}
+                sizes="(max-width: 767px) 78vw, 352px"
                 format="webp"
                 quality={78}
                 loading="lazy"
                 decoding="async"
+                draggable="false"
               />
             ) : (
-              <div class="project-image-fallback" aria-hidden="true">
+              <div class="card-fallback" aria-hidden="true">
                 <Icon name={p.icon ?? 'lucide:layers'} />
               </div>
             )}
-            {p.featured && <span class="project-badge">{ui.projects.featured[locale]}</span>}
+            {p.featured && <span class="card-badge">{ui.projects.featured[locale]}</span>}
+            <span class="card-label">{ui.projects.category[p.category][locale]}</span>
           </div>
-          <div class="project-body">
+
+          <div class="card-body">
             <h3>{p.name}</h3>
             {p.partner && (
-              <p class="project-partner">
+              <p class="card-partner">
                 <Icon name="lucide:users" /> {ui.projects.withCollaborators[locale]} {p.partner}
               </p>
             )}
-            <p class="project-desc">{p.description[locale]}</p>
-            {p.note && <p class="project-note">{p.note[locale]}</p>}
-            <ul class="project-tech" role="list">
+            <p class="card-desc" data-desc>
+              {p.description[locale]}
+            </p>
+            <button type="button" class="card-more" aria-expanded="false" data-more hidden>
+              {ui.projects.readMore[locale]}
+            </button>
+            {p.note && <p class="card-note">{p.note[locale]}</p>}
+            <ul class="card-tech" role="list">
               {p.tech.map((t) => (
                 <li>{t}</li>
               ))}
             </ul>
             {(p.liveUrl || p.repoUrl) && (
-              <div class="project-actions">
+              <div class="card-actions">
                 {p.liveUrl && (
                   <a
                     href={p.liveUrl}
                     target="_blank"
                     rel="noopener"
-                    class="project-link"
+                    class="card-link"
                     aria-label={`${ui.projects.seeProject[locale]}: ${p.name}`}
                   >
                     <Icon name="lucide:external-link" />
@@ -94,7 +104,7 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
                     href={p.repoUrl}
                     target="_blank"
                     rel="noopener"
-                    class="project-link ghost"
+                    class="card-link ghost"
                     aria-label={`${ui.projects.seeRepo[locale]}: ${p.name}`}
                   >
                     <Icon name="simple-icons:github" />
@@ -104,34 +114,232 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
               </div>
             )}
           </div>
-        </li>
-      ))}
-    </ul>
-  </div>
+
+          <div class="card-full" data-full inert>
+            <h3>{p.name}</h3>
+            <p class="card-full-desc">{p.description[locale]}</p>
+            <button type="button" class="card-more" data-less>
+              {ui.projects.readLess[locale]}
+            </button>
+          </div>
+        </article>
+      </li>
+    ))}
+  </ul>
+
+  <p class="projects-hint">
+    <Icon name="lucide:move-horizontal" />
+    {ui.projects.hint[locale]}
+  </p>
 </section>
 
 <script is:inline>
   (function () {
-    const filters = document.querySelectorAll('.projects-filter [data-filter]');
-    const cards = document.querySelectorAll('.project-card');
-    filters.forEach((btn) => {
+    const root = document.querySelector('[data-projects]');
+    if (!root) return;
+    const rail = root.querySelector('[data-rail]');
+    const cards = Array.from(rail.querySelectorAll('[data-card]'));
+    const tabs = root.querySelectorAll('[data-filter]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    // Rolagem nativa (o navegador move na GPU). O JS só converte a roda do
+    // mouse e o arrasto em deslocamento suave do scrollLeft.
+    const EASE = 0.14;
+    let target = 0;
+    let current = 0;
+    let raf = 0;
+
+    const maxScroll = () => rail.scrollWidth - rail.clientWidth;
+    const clamp = (v) => Math.min(maxScroll(), Math.max(0, v));
+
+    function tick() {
+      current += (target - current) * EASE;
+      if (Math.abs(target - current) < 0.5) current = target;
+      rail.scrollLeft = current;
+      raf = current === target ? 0 : requestAnimationFrame(tick);
+    }
+    function glideTo(x) {
+      target = clamp(x);
+      if (reduceMotion.matches) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        rail.scrollLeft = current = target;
+        return;
+      }
+      if (!raf) {
+        current = rail.scrollLeft;
+        raf = requestAnimationFrame(tick);
+      }
+    }
+    const base = () => (raf ? target : rail.scrollLeft);
+
+    // a roda vertical só vira horizontal com o carrossel quase todo na tela,
+    // pra não prender quem está só rolando a página
+    function railInView() {
+      const r = rail.getBoundingClientRect();
+      const visible = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      return visible / r.height > 0.8;
+    }
+    function insideScrollable(e, delta) {
+      const box = e.target.closest('.card-full-desc');
+      if (!box || box.scrollHeight <= box.clientHeight) return false;
+      return delta > 0
+        ? box.scrollTop + box.clientHeight < box.scrollHeight - 1
+        : box.scrollTop > 0;
+    }
+
+    rail.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey || !finePointer.matches) return;
+        // trackpad na horizontal: deixa o navegador rolar sozinho
+        if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+        if (insideScrollable(e, e.deltaY) || !railInView()) return;
+        const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? rail.clientWidth : 1;
+        const delta = e.deltaY * unit;
+        const from = base();
+        if ((delta < 0 && from <= 0) || (delta > 0 && from >= maxScroll() - 1)) return;
+        e.preventDefault();
+        glideTo(from + delta);
+      },
+      { passive: false },
+    );
+
+    // arrastar com o mouse
+    let drag = null;
+    let suppressClick = false;
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.target.closest('.card-full')) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      drag = {
+        x: e.clientX,
+        from: rail.scrollLeft,
+        lx: e.clientX,
+        lt: e.timeStamp,
+        v: 0,
+        moved: false,
+      };
+      suppressClick = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 6) return;
+        drag.moved = true;
+        rail.classList.add('is-dragging');
+      }
+      const dt = Math.max(1, e.timeStamp - drag.lt);
+      drag.v = 0.8 * ((e.clientX - drag.lx) / dt) + 0.2 * drag.v;
+      drag.lx = e.clientX;
+      drag.lt = e.timeStamp;
+      rail.scrollLeft = drag.from - dx;
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!drag) return;
+      if (drag.moved) {
+        suppressClick = true;
+        rail.classList.remove('is-dragging');
+        const v = e.timeStamp - drag.lt > 80 ? 0 : drag.v;
+        glideTo(rail.scrollLeft - v * 320);
+      }
+      drag = null;
+    });
+    rail.addEventListener('dragstart', (e) => e.preventDefault());
+    rail.addEventListener(
+      'click',
+      (e) => {
+        if (!suppressClick) return;
+        suppressClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true,
+    );
+
+    // "ler mais": painel desliza por cima do card
+    function checkOverflow() {
+      cards.forEach((card) => {
+        if (card.hidden) return;
+        const desc = card.querySelector('[data-desc]');
+        const more = card.querySelector('[data-more]');
+        const overflow = desc.scrollHeight > desc.clientHeight + 2;
+        card.classList.toggle('has-more', overflow);
+        more.hidden = !overflow;
+      });
+    }
+    function setOpen(card, open) {
+      const full = card.querySelector('[data-full]');
+      const more = card.querySelector('[data-more]');
+      card.classList.toggle('is-open', open);
+      more.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        full.removeAttribute('inert');
+        full.querySelector('[data-less]').focus({ preventScroll: true });
+      } else {
+        full.setAttribute('inert', '');
+        more.focus({ preventScroll: true });
+      }
+    }
+    rail.addEventListener('click', (e) => {
+      const more = e.target.closest('[data-more]');
+      const less = e.target.closest('[data-less]');
+      if (!more && !less) return;
+      const card = (more || less).closest('[data-card]');
+      if (more)
+        cards.forEach((c) => c !== card && c.classList.contains('is-open') && setOpen(c, false));
+      setOpen(card, Boolean(more));
+    });
+
+    // filtros
+    tabs.forEach((btn) => {
       btn.addEventListener('click', () => {
         const f = btn.getAttribute('data-filter');
-        filters.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('active', active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        tabs.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
+        let i = 0;
         cards.forEach((c) => {
           const show = f === 'all' || c.getAttribute('data-category') === f;
-          c.classList.toggle('hidden', !show);
+          if (c.classList.contains('is-open')) setOpen(c, false);
+          c.hidden = !show;
+          c.classList.remove('is-in');
+          if (show) c.style.setProperty('--i', String(i++));
         });
+        cancelAnimationFrame(raf);
+        raf = 0;
+        rail.scrollLeft = current = target = 0;
+        void rail.offsetWidth;
+        cards.forEach((c) => !c.hidden && c.classList.add('is-in'));
+        checkOverflow();
       });
     });
+
+    // entrada escalonada quando a seção aparece
+    rail.setAttribute('data-ready', '');
+    new IntersectionObserver(
+      (entries, obs) => {
+        if (!entries.some((en) => en.isIntersecting)) return;
+        cards.forEach((c) => c.classList.add('is-in'));
+        obs.disconnect();
+      },
+      { threshold: 0.15 },
+    ).observe(rail);
+
+    new ResizeObserver(checkOverflow).observe(rail);
+    if (document.fonts) document.fonts.ready.then(checkOverflow);
   })();
 </script>
 
 <style>
+  .projects {
+    overflow-x: clip;
+  }
   .projects-header {
     text-align: center;
     margin-bottom: 2rem;
@@ -147,9 +355,21 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
     flex-wrap: wrap;
     gap: 0.4rem;
     justify-content: center;
-    margin-bottom: 2.5rem;
+    padding-inline: 1.25rem;
+  }
+  @media (max-width: 767px) {
+    .projects-filter {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .projects-filter::-webkit-scrollbar {
+      display: none;
+    }
   }
   .projects-filter button {
+    flex: none;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--fg-muted);
@@ -158,7 +378,10 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
     font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
   }
   .projects-filter button:hover {
     color: var(--fg);
@@ -170,174 +393,358 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
     border-color: var(--primary);
   }
 
-  .projects-grid {
+  /* --- trilho (rolagem nativa) --- */
+  .rail {
+    --gutter: 2rem;
+    --pad: max(var(--gutter), calc((100% - 72rem) / 2 + var(--gutter)));
+    --card-w: 22rem;
+    --card-h: clamp(30rem, calc(100svh - 14rem), 34rem);
     list-style: none;
     margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-  @media (min-width: 640px) {
-    .projects-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 1024px) {
-    .projects-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  .project-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
     display: flex;
-    flex-direction: column;
-    transition:
-      transform 0.25s ease,
-      border-color 0.25s ease,
-      box-shadow 0.25s ease;
+    gap: 1.25rem;
+    padding: 1.75rem var(--pad) 2rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 calc(var(--pad) * 0.8),
+      #000 calc(100% - var(--pad) * 0.8),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 calc(var(--pad) * 0.8),
+      #000 calc(100% - var(--pad) * 0.8),
+      transparent
+    );
   }
-  .project-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--border-strong);
-    box-shadow: var(--shadow-md);
-  }
-  .project-card.hidden {
+  .rail::-webkit-scrollbar {
     display: none;
   }
-
-  .project-image {
-    position: relative;
-    aspect-ratio: 5 / 3;
-    background: var(--bg-elevated);
-    overflow: hidden;
+  @media (hover: hover) and (pointer: fine) {
+    .rail {
+      cursor: grab;
+    }
   }
-  .project-image img {
+  .rail.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+  .rail.is-dragging a,
+  .rail.is-dragging button {
+    pointer-events: none;
+  }
+
+  /* mobile: um card centralizado, vizinhos menores dos lados */
+  @media (max-width: 767px) {
+    .rail {
+      --card-w: 78vw;
+      --card-h: clamp(30rem, calc(100svh - 12rem), calc(78vw * 1.75));
+      --pad: calc((100% - var(--card-w)) / 2);
+      gap: 0.6rem;
+      padding-block: 1.25rem 1.5rem;
+      scroll-snap-type: x mandatory;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .card {
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    @supports (animation-timeline: view()) {
+      .card-inner {
+        animation: focus-center linear both;
+        animation-timeline: view(inline);
+      }
+      @keyframes focus-center {
+        0%,
+        100% {
+          transform: scale(0.88);
+          opacity: 0.65;
+        }
+        50% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  .card {
+    flex: none;
+    width: var(--card-w);
+    height: var(--card-h);
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .rail[data-ready] .card {
+    opacity: 0;
+  }
+  .rail[data-ready] .card.is-in {
+    animation: card-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(min(var(--i, 0), 5) * 70ms);
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .card-inner {
+    position: relative;
+    height: 100%;
+    display: grid;
+    grid-template-rows: 40% minmax(0, 1fr);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition:
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.3s ease;
+  }
+  @media (max-width: 767px) {
+    .card-inner {
+      grid-template-rows: 34% minmax(0, 1fr);
+    }
+  }
+  /* desktop: o card sob o cursor cresce e afasta os vizinhos, sem sobrepor.
+     Só translate/scale/opacity, então tudo roda no compositor. */
+  @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+    .rail {
+      --grow: 1.12;
+      --push: calc(var(--card-w) * (var(--grow) - 1) / 2);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      padding-block: 2.75rem 3rem;
+    }
+    .card {
+      transition:
+        translate 0.75s var(--spring),
+        scale 0.75s var(--spring);
+    }
+    .card-inner {
+      transition:
+        opacity 0.5s ease,
+        box-shadow 0.6s var(--spring),
+        border-color 0.3s ease;
+    }
+    .rail:not(.is-dragging) .card:hover {
+      scale: var(--grow);
+      z-index: 1;
+    }
+    .rail:not(.is-dragging) .card:hover ~ .card {
+      translate: var(--push) 0;
+    }
+    .rail:not(.is-dragging) .card:has(~ .card:hover) {
+      translate: calc(var(--push) * -1) 0;
+    }
+    .rail:not(.is-dragging) .card:hover .card-inner {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-lg);
+    }
+    .rail:not(.is-dragging):has(.card:hover) .card:not(:hover) .card-inner {
+      opacity: 0.6;
+    }
+  }
+
+  .card-media {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+  .card-media:has(img)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(6, 20, 46, 0.55), transparent 45%);
+    pointer-events: none;
+  }
+  .card-media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.4s ease;
+    object-position: top;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .project-card:hover .project-image img {
-    transform: scale(1.04);
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover .card-media :global(img) {
+      transform: scale(1.04);
+    }
   }
-  .project-image-fallback {
+  .card-fallback {
     width: 100%;
     height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     background:
       radial-gradient(
         circle at 20% 20%,
-        color-mix(in srgb, var(--accent) 25%, transparent) 0%,
+        color-mix(in srgb, var(--accent) 28%, transparent) 0%,
         transparent 55%
       ),
       radial-gradient(
         circle at 80% 80%,
-        color-mix(in srgb, var(--primary) 35%, transparent) 0%,
+        color-mix(in srgb, var(--primary) 38%, transparent) 0%,
         transparent 55%
       ),
       var(--bg-elevated);
-    transition: transform 0.4s ease;
   }
-  .project-image-fallback [data-icon] {
+  .card-fallback [data-icon] {
     width: 3.5rem;
     height: 3.5rem;
     color: var(--accent);
-    opacity: 0.85;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .project-card:hover .project-image-fallback {
-    transform: scale(1.04);
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover .card-fallback [data-icon] {
+      transform: scale(1.1) rotate(-4deg);
+    }
   }
-  .project-badge {
+  .card-badge {
     position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
+    z-index: 1;
+    top: 0.8rem;
+    left: 0.8rem;
     background: var(--accent);
     color: var(--accent-fg);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     padding: 0.25rem 0.55rem;
     border-radius: 999px;
   }
+  .card-label {
+    position: absolute;
+    z-index: 1;
+    left: 1rem;
+    bottom: 0.75rem;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+  }
+  .card-media:not(:has(img)) .card-label {
+    color: var(--fg-muted);
+    text-shadow: none;
+  }
 
-  .project-body {
-    padding: 1.25rem;
+  .card-body {
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    flex: 1;
+    gap: 0.55rem;
+    min-height: 0;
+    padding: 1.1rem 1.2rem 1.15rem;
   }
-  .project-body h3 {
+  .card-body h3,
+  .card-full h3 {
     margin: 0;
     color: var(--fg);
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 700;
+    line-height: 1.3;
     letter-spacing: -0.01em;
   }
-  .project-partner {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    margin: 0;
-    font-size: 0.8rem;
-    color: var(--fg-subtle);
-  }
-  .project-partner [data-icon] {
-    width: 0.9rem;
-    height: 0.9rem;
-  }
-  .project-desc {
-    margin: 0;
-    color: var(--fg-muted);
-    font-size: 0.9rem;
-    line-height: 1.55;
-    flex: 1;
-  }
-  .project-note {
+  .card-partner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
     margin: 0;
     font-size: 0.78rem;
+    color: var(--fg-subtle);
+  }
+  .card-partner [data-icon] {
+    flex: none;
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-top: 0.15rem;
+  }
+  .card-desc {
+    flex: 1 1 auto;
+    min-height: 2.6em;
+    margin: 0;
+    overflow: hidden;
+    color: var(--fg-muted);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+  .card.has-more .card-desc {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent);
+  }
+  .card-more {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .card-body .card-more {
+    margin-top: -0.25rem;
+  }
+  .card-more[hidden] {
+    display: none;
+  }
+  .card-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .card-note {
+    margin: 0;
+    font-size: 0.76rem;
     color: var(--fg-subtle);
     font-style: italic;
   }
 
-  .project-tech {
+  .card-tech {
     list-style: none;
-    margin: 0.25rem 0;
+    margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 0.3rem;
   }
-  .project-tech li {
+  .card-tech li {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    padding: 0.2rem 0.5rem;
+    font-size: 0.68rem;
+    padding: 0.18rem 0.45rem;
     border-radius: 4px;
     background: var(--bg-elevated);
     color: var(--fg-muted);
     border: 1px solid var(--border);
   }
 
-  .project-actions {
+  .card-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 0.5rem;
+    margin-top: 0.15rem;
   }
-  .project-link {
+  .card-link {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.5rem 0.85rem;
+    padding: 0.45rem 0.8rem;
     border-radius: var(--radius-md);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
     background: var(--primary);
     color: var(--primary-fg);
@@ -346,22 +753,86 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
       color 0.2s,
       transform 0.15s;
   }
-  .project-link:hover {
+  .card-link:hover {
     background: var(--accent);
     color: var(--accent-fg);
     transform: translateY(-1px);
   }
-  .project-link.ghost {
+  .card-link.ghost {
     background: transparent;
     color: var(--fg-muted);
     border: 1px solid var(--border-strong);
   }
-  .project-link.ghost:hover {
+  .card-link.ghost:hover {
     background: var(--bg-elevated);
     color: var(--fg);
   }
-  .project-link [data-icon] {
+  .card-link [data-icon] {
     width: 0.95rem;
     height: 0.95rem;
+  }
+
+  /* painel com a descrição completa */
+  .card-full {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem 1.2rem 1.15rem;
+    background: var(--bg-card);
+    transform: translateY(101%);
+    visibility: hidden;
+    transition:
+      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0s linear 0.55s;
+  }
+  .card.is-open .card-full {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0s;
+  }
+  .card-full-desc {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    color: var(--fg-muted);
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .projects-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--fg-subtle);
+  }
+  .projects-hint [data-icon] {
+    width: 1.05rem;
+    height: 1.05rem;
+    animation: nudge 2.4s ease-in-out infinite;
+  }
+  @keyframes nudge {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(5px);
+    }
+  }
+  @media (hover: none) {
+    .projects-hint {
+      display: none;
+    }
   }
 </style>

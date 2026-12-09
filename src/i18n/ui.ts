@@ -27,6 +27,7 @@ export const ui = {
       experience: { 'pt-BR': 'Trajetória', en: 'Experience' },
       stack: { 'pt-BR': 'Stack', en: 'Stack' },
       projects: { 'pt-BR': 'Projetos', en: 'Projects' },
+      news: { 'pt-BR': 'Novidades', en: 'Updates' },
       volunteer: { 'pt-BR': 'Voluntariado', en: 'Volunteering' },
       education: { 'pt-BR': 'Formação', en: 'Education' },
       contact: { 'pt-BR': 'Contato', en: 'Contact' },
@@ -124,6 +125,12 @@ export const ui = {
     seeProject: { 'pt-BR': 'Ver projeto', en: 'View project' },
     seeRepo: { 'pt-BR': 'Repositório', en: 'Repository' },
     altPrefix: { 'pt-BR': 'Captura do projeto', en: 'Screenshot of project' },
+    readMore: { 'pt-BR': 'Ler mais', en: 'Read more' },
+    readLess: { 'pt-BR': 'Mostrar menos', en: 'Show less' },
+    hint: {
+      'pt-BR': 'Role ou arraste para explorar',
+      en: 'Scroll or drag to explore',
+    },
     category: {
       all: { 'pt-BR': 'Todos', en: 'All' },
       fullstack: { 'pt-BR': 'Full Stack', en: 'Full Stack' },
@@ -131,6 +138,21 @@ export const ui = {
       game: { 'pt-BR': 'Jogos', en: 'Games' },
       data: { 'pt-BR': 'Dados', en: 'Data' },
     },
+  },
+
+  news: {
+    eyebrow: { 'pt-BR': 'Novidades', en: 'Updates' },
+    headingPrefix: { 'pt-BR': 'O que ando', en: 'What I have been' },
+    headingAccent: { 'pt-BR': 'publicando', en: 'posting' },
+    headingSuffix: { 'pt-BR': '.', en: '.' },
+    intro: {
+      'pt-BR': 'Meus posts mais recentes no LinkedIn, atualizados automaticamente.',
+      en: 'My latest LinkedIn posts, updated automatically.',
+    },
+    listAria: { 'pt-BR': 'Posts recentes no LinkedIn', en: 'Recent LinkedIn posts' },
+    seePost: { 'pt-BR': 'Ver post completo no LinkedIn', en: 'See full post on LinkedIn' },
+    follow: { 'pt-BR': 'Seguir no LinkedIn', en: 'Follow on LinkedIn' },
+    imageAlt: { 'pt-BR': 'Imagem do post', en: 'Post image' },
   },
 
   volunteer: {
