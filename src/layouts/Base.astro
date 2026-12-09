@@ -161,7 +161,8 @@ const websiteSchema = {
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ui.meta.ogImageAlt[locale]} />
 
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
@@ -192,6 +193,32 @@ const websiteSchema = {
     <script>
       import { computeAge, currentYear } from '@/lib/age';
       import { personal } from '@/data/personal';
+
+      // entrada suave dos blocos de cada seção ao rolar
+      if (
+        'IntersectionObserver' in window &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        const targets = document.querySelectorAll(
+          'main > .section > .container-page > *, [data-reveal]',
+        );
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        targets.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.top < window.innerHeight && r.bottom > 0) return;
+          el.classList.add('reveal');
+          io.observe(el);
+        });
+      }
 
       document.querySelectorAll('[data-age]').forEach((el) => {
         el.textContent = String(computeAge(personal.birthDate));

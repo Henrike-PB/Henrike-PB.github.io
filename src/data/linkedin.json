@@ -1,0 +1,44 @@
+[
+  {
+    "id": "7535807987702071296",
+    "url": "https://www.linkedin.com/posts/henrikebraga_appmax-talentia-inteligenciaartificial-activity-7535807987702071296-bGqo",
+    "date": "2026-12-07T20:50:32.810Z",
+    "text": "Um método claro com resultado imperfeito vale mais do que uma caixa-preta que acerta.\n\nEssa foi a frase que resumiu meu sábado no TalentIA Lab, o hackathon do Programa de Talentos da Appmax, no Instituto Caldeira.\n\nO desafio para os 60 participantes (divididos em 20 grupos) era direto, mas nada simples: a partir de uma única URL de loja, usar IA para gerar um raio-X completo do parceiro, mapeando riscos, oportunidades e o time ideal para o atendimento.\n\nParticipei como mentor de três grupos, e o maior aprendizado do papel foi entender que mentorar não é dar respostas prontas, é fazer as perguntas certas.\n\nVer essas perguntas virarem código e estratégia em poucas horas foi incrível. Os times encararam problemas reais de frente, validando fontes, tratando exceções e questionando a própria IA.\n\nE o resultado não podia ser melhor: o Grupo 22, um dos times que mentorei, levou o 1º lugar! Parabéns, Andre Rocha, João Pedro Cardoso Ferreira e Lucas de Fraga Silva!\n\nEles foram além do escopo proposto sem abrir mão do essencial: transparência na origem dos dados e clareza nos critérios.\n\nSaio do evento com uma certeza ainda maior: em IA, não basta funcionar. É preciso saber como funciona, de onde vêm os dados e o quanto podemos confiar na resposta.\n\nObrigado à Giulia Minuzzo e à Natália Lagni pelo convite e pela organização impecável, e à Nielen Hinrichsen e à Bruna Pulcenio pelas trocas ao longo do dia.\n\n#Appmax #TalentIA #InteligenciaArtificial #Dados #Hackathon #Mentoria",
+    "image": "7535807987702071296.jpg"
+  },
+  {
+    "id": "7531769683608412161",
+    "url": "https://www.linkedin.com/posts/henrikebraga_engenhariadesoftware-devops-githubactions-activity-7531769683608412161-dQvH",
+    "date": "2026-11-26T17:23:46.086Z",
+    "text": "Há poucos dias eu contei aqui que estudar Gerência de Configuração me fez olhar diferente para o Offtape, meu projeto pessoal que transforma uma playlist do Spotify em MP3 para o pen drive do carro.\n\nDe lá pra cá saí do plano e fui para a prática. O que mudou no repositório:\n\n- Toda mudança entra por pull request. A main é protegida: sem CI verde, não tem merge.\n- A CI roda em Ubuntu, macOS e Windows, com a versão mínima e a mais nova do Python. O projeto precisa funcionar nos três, e agora isso é verificado a cada mudança, não só na minha máquina.\n- 36 testes automatizados, que rodam sem internet e sem Spotify.\n- A release é publicada sozinha: eu crio a tag da versão e o GitHub monta a página com as notas do CHANGELOG.\n\nA parte que mais me ensinou foi segurança. O CodeQL, a análise de código do próprio GitHub, apontou 11 alertas no projeto: 4 graves e 7 médios. Resumindo, o app confiava em caminhos de arquivo enviados pelo navegador e devolvia mensagens de erro com detalhes internos. Mesmo rodando só na minha máquina, eram brechas reais. Corrigi, testei o app de ponta a ponta, e hoje o painel mostra 0 alertas abertos.\n\nE o Docker que eu disse que seria o próximo passo? Fui avaliar e deixei de lado por enquanto. No Mac e no Windows, o container não enxerga o pen drive, que é justamente o objetivo do app. Às vezes a melhor decisão técnica é não usar a ferramenta.\n\nRepositório e release nos comentários.\n\n#EngenhariaDeSoftware #DevOps #GitHubActions #SegurançaDaInformação #Python",
+    "image": "7531769683608412161.jpg"
+  },
+  {
+    "id": "7530364834173902849",
+    "url": "https://www.linkedin.com/posts/henrikebraga_engenhariadesoftware-git-devops-activity-7530364834173902849-5DwZ",
+    "date": "2026-11-22T20:21:23.880Z",
+    "text": "Estudar Gerência de Configuração de Software na faculdade me fez olhar diferente para o meu próprio projeto.\n\nEu estava prestes a marcar como estável uma versão do Offtape, um projeto pessoal que transforma uma playlist do Spotify em uma versão offline pro pen drive do carro. Já tinha testado e usado várias vezes. Foi aí que percebi: marcar essa v1.0.0 não era só \"colocar um número\". Era criar um ponto de retorno confiável. Se algo quebrar daqui pra frente, eu sei exatamente para onde voltar.\n\nRevisando o repositório com o que estudei, percebi que algumas práticas eu já aplicava sem saber o nome:\n\n- Uma das boas práticas mais importantes: nada sensível vai pro Git. Credenciais e dados pessoais ficam no .gitignore, com arquivos de exemplo no lugar.\n- Releases com versionamento semântico.\n- Commits padronizados e mudanças entrando por pull request. \n\nE outras ainda faltam, irei melhorar ao longo do tempo. A próxima é containerizar com Docker, pra rodar em qualquer máquina com menos atrito.\n\nJuntei o que aprendi num guia simples de como montar um plano de GCS em 6 passos\nSe tiver interesse, os links estão nos comentários.\n\n#EngenhariaDeSoftware #Git #DevOps #DesenvolvimentoDeSoftware",
+    "image": "7530364834173902849.jpg"
+  },
+  {
+    "id": "7438265003125809153",
+    "url": "https://www.linkedin.com/posts/henrikebraga_tenho-a-imensa-felicidade-de-compartilhar-activity-7438265003125809153-WOFp",
+    "date": "2026-03-13T16:49:33.026Z",
+    "text": "Tenho a imensa felicidade de compartilhar que fui promovido a Engenheiro de Dados Júnior na Appmax!\n\nDesde que entrei aqui, senti que estava trilhando um caminho muito significativo pra mim. Tenho me esforçado pra dar o melhor de mim, aprendido muito todos os dias e me sentido parte de um time incrível onde posso me desenvolver e fazer parte de grandes desafios.\n\nAgradeço demais à Evelyn e ao Lucas por confiarem no meu potencial. Um agradecimento especial também à Hellen, por toda mentoria e acompanhamento no meu início. E ao time de Engenharia de Dados, cada um de vocês contribui e faz diferença na minha jornada.",
+    "image": "7438265003125809153.jpg"
+  },
+  {
+    "id": "7429567098126831616",
+    "url": "https://www.linkedin.com/posts/henrikebraga_institutocaldeira-carreiratech-gc26-activity-7429567098126831616-LOWv",
+    "date": "2026-02-17T16:47:10.875Z",
+    "text": "Há pouco tempo, eu estava exatamente onde você (ou alguém que você conhece) está hoje: querendo entrar na área de tecnologia, mas sem saber qual caminho seguir.\n\nO Geração Caldeira não foi apenas um curso para mim. Foi o ponto de virada que me conectou com grandes empresas e acelerou minha carreira. Hoje sou Alumni e consigo enxergar, na prática, a força desse ecossistema.\n\nSe você tem entre 16 e 24 anos e estudou em escola pública, essa pode ser a sua oportunidade de ter uma formação aplicada e conexão real com o mercado.\n\nO programa é 100% gratuito, oferece bolsa de apoio e permite que você escolha sua trilha de especialização:\n\n🚀 Dados e Inteligência Artificial\n💻 Programação\n🎨 Marketing e Design\n💼 Vendas e Negócios\n\nAs inscrições já estão abertas:\n\nhttps://lnkd.in/dqMhkj3M\n\nSe fizer sentido para você, ou para alguém que você conhece, marque aqui nos comentários. Essa oportunidade pode mudar um caminho.\n\n​#InstitutoCaldeira #CarreiraTech #GC26 #GeraçãoCaldeira #Oportunidade\n#Tecnologia #Inovação #Educação #Carreira #DesenvolvimentoProfissional #MercadoDeTrabalho\n#InclusãoDigital #PrimeiroEmprego #FormaçãoGratuita",
+    "image": "7429567098126831616.jpg"
+  },
+  {
+    "id": "7401773393395613697",
+    "url": "https://www.linkedin.com/posts/henrikebraga_appmax-activity-7401773393395613697-sXwd",
+    "date": "2025-12-03T00:04:55.285Z",
+    "text": "Em agosto deste ano, aceitei o desafio de integrar o time de Engenharia de Dados da Appmax como Assistente. Hoje, alguns meses depois, posso dizer com certeza: foi uma das melhores decisões da minha trajetória profissional.\n\nÉ incrível estar em um lugar que respira a cultura \"mão na massa\" e incentiva o aprendizado contínuo. Desde atuar em sustentações críticas até desenvolver novas funcionalidades e estudar os fundamentos da área, cada dia tem sido uma nova descoberta.\n\nVenho aprendendo cada vez mais sobre o mundo da Engenharia de Dados, e isso só reforça minha motivação para seguir essa jornada, buscando ser um profissional cada vez melhor e alinhado com as melhores práticas da área.\n\nQuero agradecer imensamente à Giulia, que acreditou no meu potencial desde o início e me acompanhou durante o processo seletivo.\n\nMinha gratidão especial também vai para a minha liderança Hellen Reis e Lucas Suchy, e claro, aos meus colegas do time de dados. O apoio, a paciência e os conselhos de vocês têm sido fundamentais para o meu desenvolvimento. Ter líderes que inspiram e colegas que somam faz toda a diferença para quem está começando.\n\nSeguimos firmes, aprendendo e evoluindo sempre!\n\n#DataEngineer #appmax #maxters #soumaxter #somosappmax #Gratidão #CrescimentoProfissional #Tecnologia #AprendizadoContínuo #Dados",
+    "image": "7401773393395613697.png"
+  }
+]

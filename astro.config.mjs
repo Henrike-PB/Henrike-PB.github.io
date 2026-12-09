@@ -54,6 +54,7 @@ export default defineConfig({
           'line-chart',
           'mail',
           'moon',
+          'move-horizontal',
           'music',
           'paw-print',
           'scale',

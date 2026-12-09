@@ -1,0 +1,58 @@
+name: Atualizar posts do LinkedIn
+
+on:
+  schedule:
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: linkedin
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Buscar posts e publicar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Buscar posts
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          LINKEDIN_PROFILE_URL: ${{ vars.LINKEDIN_PROFILE_URL }}
+          APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
+        run: node scripts/update-linkedin.mjs
+
+      - name: Commitar se mudou
+        id: commit
+        run: |
+          git add src/data/linkedin.json src/assets/linkedin
+          if git diff --cached --quiet; then
+            echo "Nada novo."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: atualiza posts do LinkedIn"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # push feito com GITHUB_TOKEN não dispara outros workflows
+      - name: Disparar deploy
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
