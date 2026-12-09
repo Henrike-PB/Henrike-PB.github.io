@@ -25,7 +25,6 @@ export default defineConfig({
       assetsInlineLimit: (filePath) => (/\.(woff2?|ttf|otf)$/.test(filePath) ? false : undefined),
       sourcemap: false,
       cssCodeSplit: true,
-      minify: 'esbuild',
     },
   },
   integrations: [
