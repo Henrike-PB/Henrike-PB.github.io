@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
   actions: write
 
 concurrency:
@@ -35,24 +36,40 @@ jobs:
           APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
         run: node scripts/update-linkedin.mjs
 
-      - name: Commitar se mudou
-        id: commit
+      # a main tem ruleset (só entra por PR, com o check "Build & Type check"),
+      # então o bot abre um PR, roda o CI nele, espera passar e mergeia.
+      - name: Abrir PR, validar, mergear e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add src/data/linkedin.json src/assets/linkedin
           if git diff --cached --quiet; then
             echo "Nada novo."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          branch="bot/linkedin-$(date -u +%Y%m%d-%H%M%S)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
           git commit -m "chore: atualiza posts do LinkedIn"
-          git push origin HEAD:main
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git push origin "$branch"
+          pr=$(gh pr create --base main --head "$branch" \
+            --title "chore: atualiza posts do LinkedIn" \
+            --body "Gerado pela Action \"Atualizar posts do LinkedIn\".")
+          # PR e push feitos com GITHUB_TOKEN não disparam o CI: dispara à mão
+          gh workflow run ci.yml --ref "$branch"
 
-      # push feito com GITHUB_TOKEN não dispara outros workflows
-      - name: Disparar deploy
-        if: steps.commit.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --ref main
+          for i in $(seq 1 60); do
+            checks=$(gh pr checks "$pr" --required --json bucket 2>/dev/null || echo '[]')
+            total=$(jq length <<<"$checks")
+            pending=$(jq '[.[] | select(.bucket == "pending")] | length' <<<"$checks")
+            failed=$(jq '[.[] | select(.bucket == "fail" or .bucket == "cancel")] | length' <<<"$checks")
+            if [ "$failed" -gt 0 ]; then echo "CI falhou em $pr"; exit 1; fi
+            if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then break; fi
+            if [ "$i" -eq 60 ]; then echo "CI não terminou a tempo em $pr"; exit 1; fi
+            sleep 15
+          done
+
+          gh pr merge "$pr" --merge --delete-branch
+          # merge com GITHUB_TOKEN não dispara o deploy pelo push
+          gh workflow run deploy.yml --ref main

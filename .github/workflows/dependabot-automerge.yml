@@ -1,7 +1,8 @@
 name: Auto-merge do Dependabot
 
-# Mergeia sozinho PRs npm do Dependabot que sejam minor/patch, depois de
-# instalar, checar tipos e buildar. Major e Actions ficam para revisão manual.
+# Mergeia sozinho PRs npm do Dependabot que sejam minor/patch, depois que o
+# check obrigatório do ruleset da main ("Build & Type check") passa.
+# Major e atualizações das Actions ficam para revisão manual.
 on: pull_request
 
 permissions:
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   automerge:
-    name: Build e merge
+    name: Esperar CI e mergear
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
@@ -36,29 +37,22 @@ jobs:
             echo "go=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Checkout
-        if: steps.ok.outputs.go == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node.js
-        if: steps.ok.outputs.go == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '22'
-          cache: npm
-
-      - name: Instalar, checar tipos e buildar
-        if: steps.ok.outputs.go == 'true'
-        run: |
-          npm ci
-          npm run build
-
-      # merge feito com GITHUB_TOKEN não dispara o deploy pelo push, então dispara à mão
-      - name: Mergear e publicar
+      - name: Esperar o check obrigatório, mergear e publicar
         if: steps.ok.outputs.go == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
+          for i in $(seq 1 60); do
+            checks=$(gh pr checks "$PR_URL" --required --json bucket 2>/dev/null || echo '[]')
+            total=$(jq length <<<"$checks")
+            pending=$(jq '[.[] | select(.bucket == "pending")] | length' <<<"$checks")
+            failed=$(jq '[.[] | select(.bucket == "fail" or .bucket == "cancel")] | length' <<<"$checks")
+            if [ "$failed" -gt 0 ]; then echo "CI falhou; fica para revisão manual."; exit 1; fi
+            if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then break; fi
+            if [ "$i" -eq 60 ]; then echo "CI não terminou a tempo."; exit 1; fi
+            sleep 15
+          done
           gh pr merge "$PR_URL" --merge
+          # merge com GITHUB_TOKEN não dispara o deploy pelo push
           gh workflow run deploy.yml --ref main
