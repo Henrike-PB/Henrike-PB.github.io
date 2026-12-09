@@ -29,6 +29,30 @@ function img(name: string): ImageMetadata | undefined {
 
 export const projects: Project[] = [
   {
+    id: 'sul-brasileiro-jj-tracker',
+    name: 'Sul-Brasileiro JJ Tracker',
+    description: {
+      'pt-BR':
+        'Pipeline de dados que mede quanto as academias gaúchas sobem no pódio do Campeonato Sul-Brasileiro de Jiu-Jitsu (CBJJ), de 2012 a 2026. Coleta os 8.116 pódios das páginas de resultados e grava em Parquet particionado por ano. Como o resultado não informa o estado da academia, cruza os nomes com os rankings de equipes do circuito gaúcho e classifica cada uma por uma regra explícita, validada com amostras pesquisadas às cegas. Análise em SQL com DuckDB direto sobre o Parquet, JSONs agregados e um site estático com gráficos em SVG desenhados à mão (modo escuro, tooltip pelo teclado e tabela para cada gráfico) no GitHub Pages. Um workflow mensal recoleta tudo e, se algo mudou, sobe as mudanças numa branch com um resumo para revisão.',
+      en: "Data pipeline that measures how often academies from Rio Grande do Sul reach the podium at the Sul-Brasileiro Jiu-Jitsu Championship (CBJJ), 2012–2026. It collects 8,116 podium finishes from the results pages and stores them as year-partitioned Parquet. Since results don't say which state an academy is from, it matches names against team rankings from the state circuit and classifies each academy with an explicit rule, validated against blind-researched samples. SQL analysis with DuckDB straight on the Parquet files, aggregated JSONs and a static site with hand-drawn SVG charts (dark mode, keyboard tooltips and a table for every chart) on GitHub Pages. A monthly workflow re-collects everything and, when something changes, pushes it to a branch with a summary for review.",
+    },
+    category: 'data',
+    tech: [
+      'Python',
+      'BeautifulSoup',
+      'pandas',
+      'Parquet',
+      'DuckDB',
+      'JavaScript',
+      'GitHub Actions',
+      'GitHub Pages',
+    ],
+    icon: 'lucide:medal',
+    liveUrl: 'https://henrike-pb.github.io/sul-brasileiro-jj-tracker/',
+    repoUrl: 'https://github.com/Henrike-PB/sul-brasileiro-jj-tracker',
+    featured: true,
+  },
+  {
     id: 'versioned-serving-layer',
     name: 'Versioned Serving Layer',
     description: {
