@@ -4,7 +4,8 @@ import raw from './linkedin.json';
 /**
  * Posts do LinkedIn (só autorais, sem repost). O JSON e as imagens em
  * src/assets/linkedin/ são gerados por scripts/update-linkedin.mjs, rodado
- * pela Action .github/workflows/linkedin.yml. Não editar à mão.
+ * no build do deploy (sem commit). O que está no repo é só o fallback.
+ * Não editar à mão.
  */
 type RawPost = {
   id: string;
