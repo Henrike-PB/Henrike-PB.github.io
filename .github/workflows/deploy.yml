@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Todo dia às 22h17 em Brasília (01:17 UTC): republica o site com os posts do
-    # LinkedIn da tarde e da noite. Minuto quebrado de propósito: na hora cheia o
+    # Todo dia às 22h17 em Brasília (01:17 UTC): busca os posts do LinkedIn e só
+    # publica se a lista mudou. Minuto quebrado de propósito: na hora cheia o
     # GitHub atrasa ou pula agendamentos.
     - cron: '17 1 * * *'
   workflow_dispatch:
@@ -21,11 +21,14 @@ concurrency:
 
 env:
   NODE_VERSION: '22'
+  SITE_URL: https://henrike-pb.github.io
 
 jobs:
   build:
     name: Build (Astro)
     runs-on: ubuntu-latest
+    outputs:
+      publicar: ${{ steps.decidir.outputs.publicar }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,32 +39,71 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
       # Os posts entram só no build publicado, sem commit: a main só aceita PR
       # com aprovação humana, então um robô que commita nunca fecharia o ciclo.
-      # Se a Apify falhar, o site sai com os posts já versionados no repo.
       - name: Buscar posts do LinkedIn
+        id: linkedin
         continue-on-error: true
         timeout-minutes: 6
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           LINKEDIN_PROFILE_URL: ${{ vars.LINKEDIN_PROFILE_URL }}
           APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
+        run: node scripts/update-linkedin.mjs
+
+      # A assinatura (hash) da lista de posts vai publicada junto com o site, em
+      # /linkedin-estado.txt. No agendamento, compara com a do site no ar e só
+      # publica se mudou: post novo, apagado ou editado. Se a busca falhar, não
+      # publica, para não trocar os posts no ar pela cópia antiga do repo.
+      # Push e disparo manual sempre publicam (mudou código).
+      - name: Decidir se publica
+        id: decidir
+        env:
+          EVENTO: ${{ github.event_name }}
+          BUSCA: ${{ steps.linkedin.outcome }}
         run: |
-          node scripts/update-linkedin.mjs || {
-            echo "::warning::Posts do LinkedIn não atualizados; o site sai com os do repositório."
-            exit 1
-          }
+          nova=$(sha256sum src/data/linkedin.json | cut -d' ' -f1)
+          echo "$nova" > linkedin-estado.txt
+          no_ar=$(curl -fsS --max-time 20 "$SITE_URL/linkedin-estado.txt" 2>/dev/null || true)
+
+          if [ "$EVENTO" != "schedule" ]; then
+            publicar=true; motivo="$EVENTO: sempre publica."
+            [ "$BUSCA" = "success" ] || echo "::warning::Busca do LinkedIn falhou; o site sai com os posts do repositório."
+          elif [ "$BUSCA" != "success" ]; then
+            publicar=false; motivo="Busca do LinkedIn falhou; o site no ar fica como está."
+            echo "::warning::$motivo"
+          elif [ "$nova" = "$no_ar" ]; then
+            publicar=false; motivo="Nenhum post novo; nada a publicar."
+          else
+            publicar=true; motivo="Lista de posts mudou; publicando."
+          fi
+
+          echo "publicar=$publicar" >> "$GITHUB_OUTPUT"
+          echo "$motivo"
+          {
+            echo "## LinkedIn"
+            echo "$motivo"
+            echo ""
+            echo "- assinatura nova: \`${nova:0:12}\`"
+            echo "- assinatura no ar: \`${no_ar:0:12}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install dependencies
+        if: steps.decidir.outputs.publicar == 'true'
+        run: npm ci
 
       - name: Type check
+        if: steps.decidir.outputs.publicar == 'true'
         run: npx astro check
 
       - name: Build site
-        run: npm run build
+        if: steps.decidir.outputs.publicar == 'true'
+        run: |
+          npm run build
+          cp linkedin-estado.txt dist/
 
       - name: Upload artifact
+        if: steps.decidir.outputs.publicar == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ./dist
@@ -69,6 +111,7 @@ jobs:
   deploy:
     name: Deploy to Pages
     needs: build
+    if: needs.build.outputs.publicar == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
