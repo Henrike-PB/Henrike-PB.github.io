@@ -4,8 +4,9 @@
 // O LinkedIn não tem API de leitura de posts para pessoa física, então a
 // leitura do perfil público é feita por um actor da Apify (sem login nem
 // cookie da conta). Rodado no build do deploy (.github/workflows/deploy.yml),
-// todo dia e a cada push na main; o resultado não é commitado. Rodar à mão
-// (com APIFY_TOKEN) só para atualizar o retrato versionado, que é o fallback.
+// todo dia e a cada push na main; o resultado não é commitado. O estado de
+// referência é o do site no ar (/linkedin-estado/, ver scripts/linkedin-estado.sh).
+// Rodar à mão (com APIFY_TOKEN) só para atualizar a cópia do repo, último recurso.
 //
 // Env:
 //   APIFY_TOKEN           obrigatório (secret do repositório)
@@ -131,6 +132,19 @@ async function main() {
   const items = await fetchItems(profile);
   const fresh = items.map((i) => normalize(i, myHandle)).filter(Boolean);
   console.log(`Apify: ${items.length} itens, ${fresh.length} posts autorais válidos.`);
+  // O actor às vezes devolve só 2 itens e nenhum post válido. Isso é falha da
+  // busca, não "nenhum post": sair com erro evita publicar uma lista velha.
+  if (fresh.length === 0) {
+    // mostra o formato do que veio (chaves e mensagens de erro), sem o texto dos posts
+    for (const item of items.slice(0, 5)) {
+      const info = { chaves: Object.keys(item ?? {}) };
+      for (const k of ['error', 'errorMessage', 'message', 'status', 'type']) {
+        if (item?.[k] != null) info[k] = String(item[k]).slice(0, 200);
+      }
+      console.log('item:', JSON.stringify(info));
+    }
+    throw new Error('Busca veio sem nenhum post autoral válido; mantendo a lista atual.');
+  }
 
   // junta com o que já existe e decide os que ficam antes de baixar qualquer imagem
   const imageUrlOf = new Map();
