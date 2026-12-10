@@ -23,6 +23,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_FILE = join(root, 'src/data/linkedin.json');
 const IMG_DIR = join(root, 'src/assets/linkedin');
 const KEEP = 6;
+// código de saída para "a Apify não tem nada novo" (ver main)
+const NADA_NOVO = 3;
 const FETCH_LIMIT = 12;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -132,16 +134,22 @@ async function main() {
   const items = await fetchItems(profile);
   const fresh = items.map((i) => normalize(i, myHandle)).filter(Boolean);
   console.log(`Apify: ${items.length} itens, ${fresh.length} posts autorais válidos.`);
-  // O actor às vezes devolve só 2 itens e nenhum post válido. Isso é falha da
-  // busca, não "nenhum post": sair com erro evita publicar uma lista velha.
   if (fresh.length === 0) {
-    // mostra o formato do que veio (chaves e mensagens de erro), sem o texto dos posts
+    // mostra o formato do que veio (chaves e status), sem o texto dos posts
     for (const item of items.slice(0, 5)) {
       const info = { chaves: Object.keys(item ?? {}) };
-      for (const k of ['error', 'errorMessage', 'message', 'status', 'type']) {
-        if (item?.[k] != null) info[k] = String(item[k]).slice(0, 200);
+      for (const k of ['error', 'errorMessage', 'message', 'status', 'statusReason']) {
+        if (item?.[k] != null) info[k] = String(item[k]).slice(0, 300);
       }
       console.log('item:', JSON.stringify(info));
+    }
+    // O actor lembra os posts já entregues à conta: uma página sem nada novo fica
+    // "segura" por até 24h e volta só como `skipped.all_repeat`. Isso é "nada
+    // novo", não falha; sai com código próprio para o deploy diferenciar.
+    const status = items.map((i) => String(i?.status ?? ''));
+    if (status.some((st) => st.startsWith('skipped.all_repeat'))) {
+      console.log('Apify: nada novo desde a última leitura (página segura por até 24h).');
+      process.exit(NADA_NOVO);
     }
     throw new Error('Busca veio sem nenhum post autoral válido; mantendo a lista atual.');
   }

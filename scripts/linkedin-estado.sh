@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # Estado dos posts do LinkedIn publicado junto com o site, em /linkedin-estado/
-# (linkedin.json + imagens). É a "memória" da pipeline: o deploy compara a
-# lista nova com a do site no ar e, se a busca falhar, recupera a do site no
-# ar em vez da cópia do repositório (que fica velha).
+# (linkedin.json + imagens). É a "memória" da pipeline (carga incremental): o
+# deploy parte do estado do site no ar, junta os posts novos e só publica se
+# mudou. A cópia do repositório é só o último recurso, se o site não responder.
 #
+#   linkedin-estado.sh restaurar  traz o estado do site no ar para src/ (antes da
+#                                 busca, que junta os posts novos a ele) e grava
+#                                 assinatura=<sha256 do ar> em $GITHUB_OUTPUT
 #   linkedin-estado.sh decidir    grava publicar=true|false em $GITHUB_OUTPUT
 #   linkedin-estado.sh exportar   copia o estado para dist/linkedin-estado/
 #
-# Env (decidir): EVENTO (github.event_name), BUSCA (outcome da busca), SITE_URL.
+# Env: SITE_URL (restaurar); EVENTO (github.event_name), BUSCA (outcome da
+# busca), RESULTADO (nada-novo, se a Apify não tinha nada novo) e NO_AR
+# (assinatura do site no ar) em decidir.
 set -euo pipefail
 
 JSON=src/data/linkedin.json
@@ -26,51 +31,53 @@ baixar_estado() { # $1: pasta destino; baixa json + imagens do site no ar
   done
 }
 
-restaurar() { # $1: pasta baixada -> src/
-  local orig=$1
-  cp "$orig/linkedin.json" "$JSON"
-  find "$IMG" -maxdepth 1 -type f ! -name '.*' -delete
-  cp "$orig"/img/* "$IMG"/ 2>/dev/null || true
+restaurar() {
+  local no_ar
+  no_ar=$(mktemp -d)
+  if baixar_estado "$no_ar"; then
+    cp "$no_ar/linkedin.json" "$JSON"
+    find "$IMG" -maxdepth 1 -type f ! -name '.*' -delete
+    cp "$no_ar"/img/* "$IMG"/ 2>/dev/null || true
+    echo "assinatura=$(sha256sum "$JSON" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+    echo "Estado do site no ar restaurado ($(jq length "$JSON") posts)."
+  else
+    echo "assinatura=" >> "$GITHUB_OUTPUT"
+    echo "::warning::Site no ar sem estado do LinkedIn; usando a cópia do repositório."
+  fi
 }
 
 decidir() {
-  local no_ar publicar motivo nova antiga="-"
-  no_ar=$(mktemp -d)
+  local publicar motivo nova
   nova=$(sha256sum "$JSON" | cut -d' ' -f1)
-  if baixar_estado "$no_ar"; then
-    antiga=$(sha256sum "$no_ar/linkedin.json" | cut -d' ' -f1)
-  else
-    no_ar=""
-  fi
 
-  if [ "$BUSCA" = "success" ]; then
-    if [ "$EVENTO" = "schedule" ] && [ "$nova" = "$antiga" ]; then
-      publicar=false; motivo="Nenhum post novo; nada a publicar."
-    elif [ "$EVENTO" = "schedule" ]; then
-      publicar=true; motivo="Lista de posts mudou; publicando."
-    else
+  if [ "$EVENTO" = "push" ]; then
+    publicar=true; motivo="push: publica com os posts do site no ar, sem consultar a Apify."
+  elif [ "$BUSCA" = "success" ]; then
+    if [ "$EVENTO" != "schedule" ]; then
       publicar=true; motivo="$EVENTO: sempre publica."
+    elif [ "$nova" = "$NO_AR" ]; then
+      publicar=false; motivo="Nenhum post novo; nada a publicar."
+    else
+      publicar=true; motivo="Lista de posts mudou; publicando."
     fi
-  elif [ "$EVENTO" = "schedule" ]; then
-    publicar=false; motivo="Busca do LinkedIn falhou; o site no ar fica como está."
-    echo "::warning::$motivo"
-  elif [ -n "$no_ar" ]; then
-    restaurar "$no_ar"
-    publicar=true; motivo="$EVENTO: busca falhou; publica com os posts que já estavam no ar."
-    echo "::warning::$motivo"
+  elif [ "$RESULTADO" = "nada-novo" ]; then
+    publicar=$([ "$EVENTO" = "schedule" ] && echo false || echo true)
+    motivo="Nenhum post novo (a Apify não tinha nada novo desde a última leitura)."
   else
-    publicar=true; motivo="$EVENTO: busca falhou e o site no ar não respondeu; publica com a cópia do repositório."
+    publicar=$([ "$EVENTO" = "schedule" ] && echo false || echo true)
+    motivo="Busca do LinkedIn falhou; os posts do site no ar ficam como estão."
     echo "::warning::$motivo"
   fi
 
   echo "publicar=$publicar" >> "$GITHUB_OUTPUT"
-  echo "$motivo"
+  echo "$motivo (publicar=$publicar)"
   {
     echo "## LinkedIn"
     echo "$motivo"
     echo ""
+    echo "- publicar: $publicar"
     echo "- assinatura nova: \`${nova:0:12}\`"
-    echo "- assinatura no ar: \`${antiga:0:12}\`"
+    echo "- assinatura no ar: \`${NO_AR:0:12}\`"
   } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
 
