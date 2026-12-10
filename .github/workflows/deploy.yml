@@ -41,9 +41,18 @@ jobs:
 
       # Os posts entram só no build publicado, sem commit: a main só aceita PR
       # com aprovação humana, então um robô que commita nunca fecharia o ciclo.
-      # A Apify falha de vez em quando: tenta de novo uma vez depois de 60s.
+      # Carga incremental: parte do estado do site no ar (/linkedin-estado/).
+      - name: Restaurar posts do site no ar
+        id: estado
+        run: scripts/linkedin-estado.sh restaurar
+
+      # Só no agendamento e no disparo manual: push reaproveita o estado do ar,
+      # sem gastar leitura nem "segurar" a página na Apify (ela não relê por até
+      # 24h uma página sem nada novo). Código 3 = nada novo; outro erro tenta de
+      # novo uma vez depois de 60s.
       - name: Buscar posts do LinkedIn
         id: linkedin
+        if: github.event_name != 'push'
         continue-on-error: true
         timeout-minutes: 12
         env:
@@ -51,19 +60,30 @@ jobs:
           LINKEDIN_PROFILE_URL: ${{ vars.LINKEDIN_PROFILE_URL }}
           APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
         run: |
-          node scripts/update-linkedin.mjs && exit 0
-          echo "Tentando de novo em 60s..."
-          sleep 60
-          node scripts/update-linkedin.mjs
+          for tentativa in 1 2; do
+            rc=0
+            node scripts/update-linkedin.mjs || rc=$?
+            if [ "$rc" -eq 0 ]; then exit 0; fi
+            if [ "$rc" -eq 3 ]; then
+              echo "resultado=nada-novo" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
+            if [ "$tentativa" -eq 1 ]; then
+              echo "Tentando de novo em 60s..."
+              sleep 60
+            fi
+          done
+          exit 1
 
-      # Compara com o estado do site no ar (/linkedin-estado/). Agendamento: só
-      # publica se a lista mudou, e não publica se a busca falhou. Push e disparo
-      # manual sempre publicam; se a busca falhou, usam os posts do site no ar.
+      # Agendamento: só publica se a lista mudou. Push e disparo manual sempre
+      # publicam (com o estado do ar, se a busca não trouxe nada).
       - name: Decidir se publica
         id: decidir
         env:
           EVENTO: ${{ github.event_name }}
           BUSCA: ${{ steps.linkedin.outcome }}
+          RESULTADO: ${{ steps.linkedin.outputs.resultado }}
+          NO_AR: ${{ steps.estado.outputs.assinatura }}
         run: scripts/linkedin-estado.sh decidir
 
       - name: Install dependencies
