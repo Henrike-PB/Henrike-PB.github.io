@@ -9,6 +9,11 @@ on:
     # GitHub atrasa ou pula agendamentos.
     - cron: '17 1 * * *'
   workflow_dispatch:
+    inputs:
+      forcar_leitura:
+        description: 'Forçar leitura do LinkedIn (a Apify não relê por até 24h uma página sem nada novo)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,7 +64,13 @@ jobs:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           LINKEDIN_PROFILE_URL: ${{ vars.LINKEDIN_PROFILE_URL }}
           APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
+          FORCAR: ${{ inputs.forcar_leitura }}
         run: |
+          # outra janela de datas faz a Apify ler a página na hora; a data muda
+          # todo dia, então dá pra forçar uma vez por dia
+          if [ "$FORCAR" = "true" ]; then
+            export LINKEDIN_POSTED_AFTER=$(date -u -d '400 days ago' +%Y-%m-%d)
+          fi
           for tentativa in 1 2; do
             rc=0
             node scripts/update-linkedin.mjs || rc=$?
