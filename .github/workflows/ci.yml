@@ -5,7 +5,7 @@ on:
     branches: [main]
   push:
     branches-ignore: [main]
-  # usado pela Action do LinkedIn: PR aberto com GITHUB_TOKEN não dispara o CI
+  # para rodar o CI à mão numa branch
   workflow_dispatch:
 
 # Menor privilégio: o CI só faz checkout/build/type-check, não escreve nada.

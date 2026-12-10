@@ -3,7 +3,9 @@
 //
 // O LinkedIn não tem API de leitura de posts para pessoa física, então a
 // leitura do perfil público é feita por um actor da Apify (sem login nem
-// cookie da conta). Rodado pela Action .github/workflows/linkedin.yml.
+// cookie da conta). Rodado no build do deploy (.github/workflows/deploy.yml),
+// todo dia e a cada push na main; o resultado não é commitado. Rodar à mão
+// (com APIFY_TOKEN) só para atualizar o retrato versionado, que é o fallback.
 //
 // Env:
 //   APIFY_TOKEN           obrigatório (secret do repositório)

@@ -3,6 +3,11 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Todo dia às 22h17 em Brasília (01:17 UTC): republica o site com os posts do
+    # LinkedIn da tarde e da noite. Minuto quebrado de propósito: na hora cheia o
+    # GitHub atrasa ou pula agendamentos.
+    - cron: '17 1 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,6 +38,22 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # Os posts entram só no build publicado, sem commit: a main só aceita PR
+      # com aprovação humana, então um robô que commita nunca fecharia o ciclo.
+      # Se a Apify falhar, o site sai com os posts já versionados no repo.
+      - name: Buscar posts do LinkedIn
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          LINKEDIN_PROFILE_URL: ${{ vars.LINKEDIN_PROFILE_URL }}
+          APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
+        run: |
+          node scripts/update-linkedin.mjs || {
+            echo "::warning::Posts do LinkedIn não atualizados; o site sai com os do repositório."
+            exit 1
+          }
 
       - name: Type check
         run: npx astro check
