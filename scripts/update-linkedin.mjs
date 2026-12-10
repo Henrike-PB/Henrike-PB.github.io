@@ -12,6 +12,8 @@
 //   APIFY_TOKEN           obrigatório (secret do repositório)
 //   LINKEDIN_PROFILE_URL  opcional; padrão: personal.contacts.linkedin
 //   APIFY_ACTOR           opcional; padrão: steadyfetch/linkedin-posts-scraper
+//   LINKEDIN_POSTED_AFTER opcional; só posts desde essa data (força a leitura
+//                         mesmo com a página "segura" pela Apify)
 //   LINKEDIN_FIXTURE      opcional; caminho de um JSON com itens do actor
 //                         (testa a normalização sem chamar a Apify)
 
@@ -54,6 +56,13 @@ async function fetchItems(profile) {
     // devolve também posts já vistos: o JSON local é a fonte da verdade
     includeSeen: true,
   };
+  // A Apify não relê por até 24h uma página sem nada novo, mas mudar a janela de
+  // datas força a leitura. LINKEDIN_POSTED_AFTER (ex.: 2026-01-01) é usado pelo
+  // "forçar leitura" do disparo manual do deploy.
+  if (process.env.LINKEDIN_POSTED_AFTER) {
+    input.postedAfter = process.env.LINKEDIN_POSTED_AFTER;
+    console.log(`Forçando leitura: posts publicados desde ${input.postedAfter}.`);
+  }
   console.log(`Buscando posts de ${profile} via ${actor} (pode levar alguns minutos)…`);
   const res = await fetch(
     `https://api.apify.com/v2/acts/${actor}/run-sync-get-dataset-items?timeout=240`,
