@@ -41,52 +41,30 @@ jobs:
 
       # Os posts entram só no build publicado, sem commit: a main só aceita PR
       # com aprovação humana, então um robô que commita nunca fecharia o ciclo.
+      # A Apify falha de vez em quando: tenta de novo uma vez depois de 60s.
       - name: Buscar posts do LinkedIn
         id: linkedin
         continue-on-error: true
-        timeout-minutes: 6
+        timeout-minutes: 12
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           LINKEDIN_PROFILE_URL: ${{ vars.LINKEDIN_PROFILE_URL }}
           APIFY_ACTOR: ${{ vars.APIFY_ACTOR }}
-        run: node scripts/update-linkedin.mjs
+        run: |
+          node scripts/update-linkedin.mjs && exit 0
+          echo "Tentando de novo em 60s..."
+          sleep 60
+          node scripts/update-linkedin.mjs
 
-      # A assinatura (hash) da lista de posts vai publicada junto com o site, em
-      # /linkedin-estado.txt. No agendamento, compara com a do site no ar e só
-      # publica se mudou: post novo, apagado ou editado. Se a busca falhar, não
-      # publica, para não trocar os posts no ar pela cópia antiga do repo.
-      # Push e disparo manual sempre publicam (mudou código).
+      # Compara com o estado do site no ar (/linkedin-estado/). Agendamento: só
+      # publica se a lista mudou, e não publica se a busca falhou. Push e disparo
+      # manual sempre publicam; se a busca falhou, usam os posts do site no ar.
       - name: Decidir se publica
         id: decidir
         env:
           EVENTO: ${{ github.event_name }}
           BUSCA: ${{ steps.linkedin.outcome }}
-        run: |
-          nova=$(sha256sum src/data/linkedin.json | cut -d' ' -f1)
-          echo "$nova" > linkedin-estado.txt
-          no_ar=$(curl -fsS --max-time 20 "$SITE_URL/linkedin-estado.txt" 2>/dev/null || true)
-
-          if [ "$EVENTO" != "schedule" ]; then
-            publicar=true; motivo="$EVENTO: sempre publica."
-            [ "$BUSCA" = "success" ] || echo "::warning::Busca do LinkedIn falhou; o site sai com os posts do repositório."
-          elif [ "$BUSCA" != "success" ]; then
-            publicar=false; motivo="Busca do LinkedIn falhou; o site no ar fica como está."
-            echo "::warning::$motivo"
-          elif [ "$nova" = "$no_ar" ]; then
-            publicar=false; motivo="Nenhum post novo; nada a publicar."
-          else
-            publicar=true; motivo="Lista de posts mudou; publicando."
-          fi
-
-          echo "publicar=$publicar" >> "$GITHUB_OUTPUT"
-          echo "$motivo"
-          {
-            echo "## LinkedIn"
-            echo "$motivo"
-            echo ""
-            echo "- assinatura nova: \`${nova:0:12}\`"
-            echo "- assinatura no ar: \`${no_ar:0:12}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: scripts/linkedin-estado.sh decidir
 
       - name: Install dependencies
         if: steps.decidir.outputs.publicar == 'true'
@@ -100,7 +78,7 @@ jobs:
         if: steps.decidir.outputs.publicar == 'true'
         run: |
           npm run build
-          cp linkedin-estado.txt dist/
+          scripts/linkedin-estado.sh exportar
 
       - name: Upload artifact
         if: steps.decidir.outputs.publicar == 'true'
