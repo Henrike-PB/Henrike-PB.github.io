@@ -2,7 +2,9 @@ name: Atualizar posts do LinkedIn
 
 on:
   schedule:
-    - cron: '0 10 * * *'
+    # 22h17 em Brasília (01:17 UTC): pega no mesmo dia os posts da tarde e da noite.
+    # Minuto quebrado de propósito: na hora cheia o GitHub atrasa ou pula agendamentos.
+    - cron: '17 1 * * *'
   workflow_dispatch:
 
 permissions:
